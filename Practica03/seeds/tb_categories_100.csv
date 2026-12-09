@@ -1,0 +1,101 @@
+category_id,name,description,sup_id_category
+1,Electronica,Categoria principal de Electronica,
+2,Computo,Categoria principal de Computo,
+3,Hogar,Categoria principal de Hogar,
+4,Moda,Categoria principal de Moda,
+5,Deportes,Categoria principal de Deportes,
+6,Papeleria,Categoria principal de Papeleria,
+7,Juguetes,Categoria principal de Juguetes,
+8,Salud y belleza,Categoria principal de Salud y belleza,
+9,Automotriz,Categoria principal de Automotriz,
+10,Mascotas,Categoria principal de Mascotas,
+11,Celulares,Subcategoria Celulares dentro de Electronica,1
+12,Audio,Subcategoria Audio dentro de Electronica,1
+13,Televisores,Subcategoria Televisores dentro de Electronica,1
+14,Tablets,Subcategoria Tablets dentro de Electronica,1
+15,Camaras,Subcategoria Camaras dentro de Electronica,1
+16,Consolas de videojuegos,Subcategoria Consolas de videojuegos dentro de Electronica,1
+17,Smartwatches,Subcategoria Smartwatches dentro de Electronica,1
+18,Drones,Subcategoria Drones dentro de Electronica,1
+19,Accesorios para celular,Subcategoria Accesorios para celular dentro de Electronica,1
+20,Laptops,Subcategoria Laptops dentro de Computo,2
+21,Componentes,Subcategoria Componentes dentro de Computo,2
+22,Perifericos,Subcategoria Perifericos dentro de Computo,2
+23,Impresoras,Subcategoria Impresoras dentro de Computo,2
+24,Redes y routers,Subcategoria Redes y routers dentro de Computo,2
+25,Almacenamiento externo,Subcategoria Almacenamiento externo dentro de Computo,2
+26,Computadoras de escritorio,Subcategoria Computadoras de escritorio dentro de Computo,2
+27,Software,Subcategoria Software dentro de Computo,2
+28,Cables y adaptadores,Subcategoria Cables y adaptadores dentro de Computo,2
+29,Cocina,Subcategoria Cocina dentro de Hogar,3
+30,Muebles,Subcategoria Muebles dentro de Hogar,3
+31,Decoracion,Subcategoria Decoracion dentro de Hogar,3
+32,Bano,Subcategoria Bano dentro de Hogar,3
+33,Recamara,Subcategoria Recamara dentro de Hogar,3
+34,Jardin,Subcategoria Jardin dentro de Hogar,3
+35,Iluminacion,Subcategoria Iluminacion dentro de Hogar,3
+36,Limpieza,Subcategoria Limpieza dentro de Hogar,3
+37,Electrodomesticos,Subcategoria Electrodomesticos dentro de Hogar,3
+38,Ropa,Subcategoria Ropa dentro de Moda,4
+39,Calzado,Subcategoria Calzado dentro de Moda,4
+40,Accesorios de moda,Subcategoria Accesorios de moda dentro de Moda,4
+41,Ropa de mujer,Subcategoria Ropa de mujer dentro de Moda,4
+42,Ropa de hombre,Subcategoria Ropa de hombre dentro de Moda,4
+43,Ropa infantil,Subcategoria Ropa infantil dentro de Moda,4
+44,Joyeria,Subcategoria Joyeria dentro de Moda,4
+45,Bolsas y mochilas,Subcategoria Bolsas y mochilas dentro de Moda,4
+46,Lentes de sol,Subcategoria Lentes de sol dentro de Moda,4
+47,Fitness,Subcategoria Fitness dentro de Deportes,5
+48,Ciclismo,Subcategoria Ciclismo dentro de Deportes,5
+49,Futbol,Subcategoria Futbol dentro de Deportes,5
+50,Natacion,Subcategoria Natacion dentro de Deportes,5
+51,Basquetbol,Subcategoria Basquetbol dentro de Deportes,5
+52,Camping,Subcategoria Camping dentro de Deportes,5
+53,Running,Subcategoria Running dentro de Deportes,5
+54,Artes marciales,Subcategoria Artes marciales dentro de Deportes,5
+55,Tenis y raqueta,Subcategoria Tenis y raqueta dentro de Deportes,5
+56,Escolar,Subcategoria Escolar dentro de Papeleria,6
+57,Oficina,Subcategoria Oficina dentro de Papeleria,6
+58,Arte,Subcategoria Arte dentro de Papeleria,6
+59,Libretas y agendas,Subcategoria Libretas y agendas dentro de Papeleria,6
+60,Escritura,Subcategoria Escritura dentro de Papeleria,6
+61,Manualidades,Subcategoria Manualidades dentro de Papeleria,6
+62,Archivo,Subcategoria Archivo dentro de Papeleria,6
+63,Etiquetas y adhesivos,Subcategoria Etiquetas y adhesivos dentro de Papeleria,6
+64,Calculadoras,Subcategoria Calculadoras dentro de Papeleria,6
+65,Juegos de mesa,Subcategoria Juegos de mesa dentro de Juguetes,7
+66,Muniecas,Subcategoria Muniecas dentro de Juguetes,7
+67,Construccion,Subcategoria Construccion dentro de Juguetes,7
+68,Vehiculos de juguete,Subcategoria Vehiculos de juguete dentro de Juguetes,7
+69,Peluches,Subcategoria Peluches dentro de Juguetes,7
+70,Juguetes educativos,Subcategoria Juguetes educativos dentro de Juguetes,7
+71,Rompecabezas,Subcategoria Rompecabezas dentro de Juguetes,7
+72,Juguetes de exterior,Subcategoria Juguetes de exterior dentro de Juguetes,7
+73,Figuras de accion,Subcategoria Figuras de accion dentro de Juguetes,7
+74,Cuidado de la piel,Subcategoria Cuidado de la piel dentro de Salud y belleza,8
+75,Maquillaje,Subcategoria Maquillaje dentro de Salud y belleza,8
+76,Cuidado del cabello,Subcategoria Cuidado del cabello dentro de Salud y belleza,8
+77,Perfumes,Subcategoria Perfumes dentro de Salud y belleza,8
+78,Higiene personal,Subcategoria Higiene personal dentro de Salud y belleza,8
+79,Vitaminas,Subcategoria Vitaminas dentro de Salud y belleza,8
+80,Cuidado bucal,Subcategoria Cuidado bucal dentro de Salud y belleza,8
+81,Afeitado,Subcategoria Afeitado dentro de Salud y belleza,8
+82,Bienestar,Subcategoria Bienestar dentro de Salud y belleza,8
+83,Llantas,Subcategoria Llantas dentro de Automotriz,9
+84,Aceites y lubricantes,Subcategoria Aceites y lubricantes dentro de Automotriz,9
+85,Accesorios interiores,Subcategoria Accesorios interiores dentro de Automotriz,9
+86,Accesorios exteriores,Subcategoria Accesorios exteriores dentro de Automotriz,9
+87,Herramientas automotrices,Subcategoria Herramientas automotrices dentro de Automotriz,9
+88,Audio para auto,Subcategoria Audio para auto dentro de Automotriz,9
+89,Iluminacion automotriz,Subcategoria Iluminacion automotriz dentro de Automotriz,9
+90,Refacciones,Subcategoria Refacciones dentro de Automotriz,9
+91,Limpieza automotriz,Subcategoria Limpieza automotriz dentro de Automotriz,9
+92,Alimento para perro,Subcategoria Alimento para perro dentro de Mascotas,10
+93,Alimento para gato,Subcategoria Alimento para gato dentro de Mascotas,10
+94,Juguetes para mascota,Subcategoria Juguetes para mascota dentro de Mascotas,10
+95,Camas y casas,Subcategoria Camas y casas dentro de Mascotas,10
+96,Higiene de mascotas,Subcategoria Higiene de mascotas dentro de Mascotas,10
+97,Acuarios,Subcategoria Acuarios dentro de Mascotas,10
+98,Aves,Subcategoria Aves dentro de Mascotas,10
+99,Correas y collares,Subcategoria Correas y collares dentro de Mascotas,10
+100,Salud animal,Subcategoria Salud animal dentro de Mascotas,10

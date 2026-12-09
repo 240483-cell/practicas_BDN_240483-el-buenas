@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Práctica 03 · MERE y Diccionario de Datos · db_test_7b</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2433;--muted:#5d6678;--line:#e3e6ec;--accent:#2f5bd3;--pk:#b7791f;--fk:#2f5bd3;--uk:#2f855a}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{background:#1d2433;color:#fff;padding:28px 24px}
+header h1{margin:0 0 4px;font-size:1.6rem} header p{margin:0;color:#c9d1e3}
+main{max-width:1200px;margin:0 auto;padding:24px}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 24px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;min-width:130px}
+.stat b{display:block;font-size:1.5rem} .stat span{color:var(--muted);font-size:.85rem}
+h2{margin:32px 0 12px;font-size:1.3rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+#er-wrap{overflow:auto;max-height:80vh;border:1px solid var(--line);border-radius:10px;background:#fff}
+#er{transform-origin:0 0;padding:16px;min-width:1200px}
+.tools{display:flex;gap:8px;margin:0 0 10px;align-items:center;flex-wrap:wrap}
+button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit}
+button:hover{border-color:var(--accent)}
+.legend{color:var(--muted);font-size:.85rem}
+nav.idx{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+nav.idx a{font-family:ui-monospace,Consolas,monospace;font-size:.8rem;text-decoration:none;color:var(--accent);background:#fff;border:1px solid var(--line);border-radius:6px;padding:3px 8px}
+.tbl{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 16px;scroll-margin-top:12px}
+.tbl h3{margin:0 0 4px;font-family:ui-monospace,Consolas,monospace;font-size:1.05rem}
+.count{font-family:system-ui;font-weight:400;color:var(--muted);font-size:.8rem;margin-left:6px}
+.tbl p{margin:4px 0} .meta{font-size:.85rem;color:var(--muted)}
+.scroll{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:.85rem}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f0f2f6;font-weight:600;white-space:nowrap}
+.mono{font-family:ui-monospace,Consolas,monospace} .small{font-size:.75rem;color:var(--muted)}
+.k{display:inline-block;font-size:.7rem;font-weight:700;border-radius:4px;padding:0 5px;margin-right:3px;color:#fff}
+.pk{background:var(--pk)} .fk{background:var(--fk)} .uk{background:var(--uk)}
+footer{color:var(--muted);font-size:.8rem;text-align:center;padding:24px}
+</style>
+</head>
+<body>
+<header>
+<h1>Modelo Entidad-Relación Extendido y Diccionario de Datos</h1>
+<p>Práctica 03 · Base de datos <b>db_test_7b</b> (E-Commerce) · MySQL 8.0 · Samuel Ramírez · 240483</p>
+</header>
+<main>
+<div class="stats">
+<div class="stat"><b>25</b><span>tablas</span></div>
+<div class="stat"><b>200</b><span>columnas</span></div>
+<div class="stat"><b>22</b><span>llaves foráneas</span></div>
+<div class="stat"><b>12</b><span>relaciones lógicas</span></div>
+<div class="stat"><b>72</b><span>triggers</span></div>
+<div class="stat"><b>25</b><span>vistas</span></div>
+</div>
+
+<h2>Modelo Entidad-Relación Extendido (MERE)</h2>
+<div class="card">
+<div class="tools">
+<button onclick="zoom(0.15)">Acercar +</button>
+<button onclick="zoom(-0.15)">Alejar −</button>
+<button onclick="setZoom(1)">100 %</button>
+<span class="legend">Línea continua: llave foránea declarada · Línea punteada: relación lógica por columna de referencia · PK llave primaria · FK llave foránea · UK única</span>
+</div>
+<div id="er-wrap"><div id="er"><pre class="mermaid">
+erDiagram
+  tb_buyer_orders {
+    int_unsigned ID PK
+    int seller_ID FK
+    decimal subtotal
+    decimal shipping_cost
+    enum fulfillment_status
+    bit status
+    datetime creation_date
+    datetime last_update
+  }
+  tb_carts {
+    int_unsigned ID PK
+    int user_ID FK,UK
+    bit status
+    datetime creation_date
+    datetime last_update
+  }
+  tb_categories {
+    int_unsigned category_id PK
+    varchar name UK
+    text description
+    int_unsigned sup_id_category FK
+    bit status
+    datetime creation_date
+    datetime last_update
+  }
+  tb_logs {
+    int ID PK
+    varchar table_name
+    enum table_operation
+    varchar db_user
+    datetime operation_date
+    text operation_description
+    bit operation_status
+  }
+  tb_order_cancellations {
+    int_unsigned ID PK
+    int_unsigned order_ID FK
+    text reason
+    bit status
+    datetime creation_date
+    timestamp created_at
+    varchar created_by
+    timestamp last_update
+  }
+  tb_payment_methods {
+    int_unsigned ID PK
+    int user_ID FK
+    varchar name
+    varchar description
+    bit status
+    datetime creation_date
+    timestamp created_at
+    varchar created_by
+    timestamp last_update
+  }
+  tb_payment_transaction {
+    int_unsigned ID PK
+    int_unsigned payment_ID FK
+    varchar transaction_ref
+    decimal amount
+    bit status
+    datetime creation_date
+    timestamp created_at
+    varchar created_by
+    timestamp last_update
+  }
+  tb_payments {
+    int_unsigned ID PK
+    int_unsigned order_ID FK
+    bigint_unsigned user_payment_method_ID FK
+    decimal amount
+    bit status
+    datetime creation_date
+    timestamp created_at
+    varchar created_by
+    timestamp last_update
+  }
+  tb_people {
+    bigint_unsigned id_people PK
+    int id_user FK,UK
+    varchar courtesy_title
+    varchar given_names
+    varchar family_names
+    date birth_date
+    enum gender
+    char country_code
+    varchar phone
+    bit status
+    datetime creation_date
+    datetime last_update
+  }
+  tb_products {
+    int_unsigned product_id PK
+    varchar SKU UK
+    varchar name
+    text description
+    decimal current_price
+    int_unsigned current_stock
+    tinyint status
+    datetime creation_date
+    datetime last_update
+  }
+  tb_refunds {
+    int_unsigned id_refund PK,FK
+    int_unsigned order_ID
+    text reason
+    decimal amount
+    bit status
+    datetime creation_date
+    timestamp created_at
+    varchar created_by
+    timestamp last_update
+  }
+  tb_returns {
+    int_unsigned ID PK
+    int_unsigned order_ID FK
+    text reason
+    bit status
+    datetime creation_date
+    timestamp created_at
+    varchar created_by
+    timestamp last_update
+  }
+  tb_shipments {
+    int_unsigned ID PK
+    int_unsigned order_ID FK
+    bigint_unsigned address_ID FK
+    varchar carrier
+    varchar tracking_number
+    bit status
+    datetime creation_date
+    timestamp created_at
+    varchar created_by
+    timestamp last_update
+  }
+  tb_user_addresses {
+    bigint_unsigned ID PK
+    int user_ID FK
+    varchar address_label
+    varchar recipient_name
+    varchar recipient_phone
+    varchar delivery_instructions
+    decimal latitude
+    decimal longitude
+    tinyint is_default
+    bit status
+    datetime creation_date
+    datetime last_update
+  }
+  tb_users {
+    int ID PK
+    varchar email UK
+    varchar nick UK
+    varchar password
+    datetime creation_date
+    datetime last_update
+    datetime last_login
+    bit status
+  }
+  tbc_payment_methods_types {
+    int_unsigned ID PK
+    varchar name
+    varchar description
+    bit status
+    datetime creation_date
+    datetime last_update
+  }
+  tbd_address_components {
+    bigint_unsigned ID PK
+    bigint_unsigned address_ID FK
+    varchar value
+    varchar component_type
+    bit status
+    bigint_unsigned address_sup_ID FK
+    datetime creation_date
+    datetime last_update
+  }
+  tbd_cancellation_items {
+    int_unsigned cancellation_ID PK,FK
+    int_unsigned product_ID PK,FK
+    int_unsigned quantity
+    datetime creation_date
+    timestamp created_at
+    varchar created_by
+    timestamp last_update
+  }
+  tbd_carts_items {
+    int_unsigned cart_ID PK,FK
+    int provider_ID PK,FK
+    int_unsigned product_ID PK,FK
+    int_unsigned quantity
+    datetime creation_date
+  }
+  tbd_order_items {
+    int_unsigned ID PK
+    int_unsigned seller_order_ID FK
+    int_unsigned product_ID FK
+    int provider_ID FK
+    varchar product_name
+    int_unsigned quantity
+    decimal unit_price
+    decimal subtotal
+    datetime creation_date
+  }
+  tbd_products_categories {
+    int_unsigned product_id PK,FK
+    int_unsigned category_id PK,FK
+    bit status
+    datetime creation_date
+    datetime last_update
+  }
+  tbd_products_users_providers {
+    int user_id PK,FK
+    int_unsigned product_id PK,FK
+    enum type_ownership
+    bit status
+    datetime available_date
+    datetime creation_date
+    datetime last_update
+  }
+  tbd_return_items {
+    int_unsigned return_ID PK,FK
+    int_unsigned product_ID PK,FK
+    int_unsigned quantity
+    datetime creation_date
+    timestamp created_at
+    varchar created_by
+    timestamp last_update
+  }
+  tbd_user_payment_methods {
+    bigint_unsigned ID PK
+    int user_ID FK
+    int_unsigned payment_method_type_ID FK
+    varchar provider
+    varchar provider_method_ref
+    varchar label
+    char last_four
+    tinyint is_default
+    bit status
+    datetime creation_date
+    datetime last_update
+  }
+  tbd_users_wishlist_products {
+    int user_ID PK,FK
+    int_unsigned product_ID PK,FK
+    bit status
+    datetime creation_date
+    datetime last_update
+  }
+  tb_users ||--o{ tb_buyer_orders : &quot;seller_ID&quot;
+  tb_users ||--o| tb_carts : &quot;user_ID&quot;
+  tb_categories ||--o{ tb_categories : &quot;sup_id_category&quot;
+  tb_users ||--o| tb_people : &quot;id_user&quot;
+  tbd_cancellation_items ||--o{ tb_refunds : &quot;id_refund&quot;
+  tb_users ||--o{ tb_user_addresses : &quot;user_ID&quot;
+  tb_user_addresses ||--o{ tbd_address_components : &quot;address_ID&quot;
+  tbd_address_components ||--o{ tbd_address_components : &quot;address_sup_ID&quot;
+  tb_carts ||--o{ tbd_carts_items : &quot;cart_ID&quot;
+  tbd_products_users_providers ||--o{ tbd_carts_items : &quot;provider_ID&quot;
+  tbd_products_users_providers ||--o{ tbd_carts_items : &quot;product_ID&quot;
+  tb_buyer_orders ||--o{ tbd_order_items : &quot;seller_order_ID&quot;
+  tbd_products_users_providers ||--o{ tbd_order_items : &quot;product_ID&quot;
+  tbd_products_users_providers ||--o{ tbd_order_items : &quot;provider_ID&quot;
+  tb_categories ||--o{ tbd_products_categories : &quot;category_id&quot;
+  tb_products ||--o{ tbd_products_categories : &quot;product_id&quot;
+  tb_products ||--o{ tbd_products_users_providers : &quot;product_id&quot;
+  tb_users ||--o{ tbd_products_users_providers : &quot;user_id&quot;
+  tb_users ||--o{ tbd_user_payment_methods : &quot;user_ID&quot;
+  tbc_payment_methods_types ||--o{ tbd_user_payment_methods : &quot;payment_method_type_ID&quot;
+  tb_products ||--o{ tbd_users_wishlist_products : &quot;product_ID&quot;
+  tb_users ||--o{ tbd_users_wishlist_products : &quot;user_ID&quot;
+  tb_buyer_orders ||..o{ tb_payments : &quot;order_ID&quot;
+  tbd_user_payment_methods ||..o{ tb_payments : &quot;user_payment_method_ID&quot;
+  tb_payments ||..o{ tb_payment_transaction : &quot;payment_ID&quot;
+  tb_buyer_orders ||..o{ tb_order_cancellations : &quot;order_ID&quot;
+  tb_order_cancellations ||..o{ tbd_cancellation_items : &quot;cancellation_ID&quot;
+  tb_products ||..o{ tbd_cancellation_items : &quot;product_ID&quot;
+  tb_buyer_orders ||..o{ tb_returns : &quot;order_ID&quot;
+  tb_returns ||..o{ tbd_return_items : &quot;return_ID&quot;
+  tb_products ||..o{ tbd_return_items : &quot;product_ID&quot;
+  tb_buyer_orders ||..o{ tb_shipments : &quot;order_ID&quot;
+  tb_user_addresses ||..o{ tb_shipments : &quot;address_ID&quot;
+  tb_users ||..o{ tb_payment_methods : &quot;user_ID&quot;
+</pre></div></div>
+</div>
+
+<h2>Diccionario de Datos</h2>
+<nav class="idx"><a href="#tb_buyer_orders">tb_buyer_orders</a><a href="#tb_carts">tb_carts</a><a href="#tb_categories">tb_categories</a><a href="#tb_logs">tb_logs</a><a href="#tb_order_cancellations">tb_order_cancellations</a><a href="#tb_payment_methods">tb_payment_methods</a><a href="#tb_payment_transaction">tb_payment_transaction</a><a href="#tb_payments">tb_payments</a><a href="#tb_people">tb_people</a><a href="#tb_products">tb_products</a><a href="#tb_refunds">tb_refunds</a><a href="#tb_returns">tb_returns</a><a href="#tb_shipments">tb_shipments</a><a href="#tb_user_addresses">tb_user_addresses</a><a href="#tb_users">tb_users</a><a href="#tbc_payment_methods_types">tbc_payment_methods_types</a><a href="#tbd_address_components">tbd_address_components</a><a href="#tbd_cancellation_items">tbd_cancellation_items</a><a href="#tbd_carts_items">tbd_carts_items</a><a href="#tbd_order_items">tbd_order_items</a><a href="#tbd_products_categories">tbd_products_categories</a><a href="#tbd_products_users_providers">tbd_products_users_providers</a><a href="#tbd_return_items">tbd_return_items</a><a href="#tbd_user_payment_methods">tbd_user_payment_methods</a><a href="#tbd_users_wishlist_products">tbd_users_wishlist_products</a></nav>
+<section class="tbl" id="tb_buyer_orders">
+<h3>tb_buyer_orders <span class="count">8 columnas</span></h3>
+<p>Pedidos de compra asignados a cada vendedor, con subtotal, costo de envío y estado de surtido.</p>
+<p class="meta"><b>Llave primaria:</b> ID</p>
+<p class="meta"><b>Llaves foráneas:</b> seller_ID → tb_users(ID) ON DELETE CASCADE</p><p class="meta"><b>Restricciones CHECK:</b> (`subtotal` &gt;= 0); (`shipping_cost` &gt;= 0)</p>
+<div class="scroll"><table><thead><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Default</th><th>Llave</th><th>Extra</th><th>Descripción</th></tr></thead>
+<tbody><tr><td class='mono'>ID</td><td class='mono'>int unsigned</td><td>No</td><td class='mono'></td><td><span class="k pk">PK</span></td><td class='mono small'>AUTO_INCREMENT</td><td>Identificador único (llave primaria)</td></tr><tr><td class='mono'>seller_ID</td><td class='mono'>int</td><td>No</td><td class='mono'></td><td><span class="k fk">FK</span></td><td class='mono small'></td><td>Llave foránea a tb_users.ID</td></tr><tr><td class='mono'>subtotal</td><td class='mono'>decimal(12,2)</td><td>No</td><td class='mono'>&#x27;0.00&#x27;</td><td></td><td class='mono small'></td><td>Subtotal del pedido</td></tr><tr><td class='mono'>shipping_cost</td><td class='mono'>decimal(12,2)</td><td>No</td><td class='mono'>&#x27;0.00&#x27;</td><td></td><td class='mono small'></td><td>Costo de envío</td></tr><tr><td class='mono'>fulfillment_status</td><td class='mono'>enum(&#x27;Pending&#x27;,&#x27;Accepted&#x27;,&#x27;Preparing&#x27;,&#x27;Sent&#x27;,&#x27;Delivered&#x27;,&#x27;Canceled&#x27;,&#x27;Returned&#x27;)</td><td>No</td><td class='mono'>&#x27;Pending&#x27;</td><td></td><td class='mono small'></td><td>Estado de surtido del pedido</td></tr><tr><td class='mono'>status</td><td class='mono'>bit(1)</td><td>No</td><td class='mono'>b&#x27;1&#x27;</td><td></td><td class='mono small'></td><td>Estado del registro (1 activo, 0 inactivo)</td></tr><tr><td class='mono'>creation_date</td><td class='mono'>datetime</td><td>No</td><td class='mono'>CURRENT_TIMESTAMP</td><td></td><td class='mono small'></td><td>Fecha de creación del registro</td></tr><tr><td class='mono'>last_update</td><td class='mono'>datetime</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'>ON UPDATE CURRENT_TIMESTAMP</td><td>Fecha de la última modificación</td></tr></tbody></table></div></section><section class="tbl" id="tb_carts">
+<h3>tb_carts <span class="count">5 columnas</span></h3>
+<p>Carrito de compras activo de cada usuario (uno por usuario).</p>
+<p class="meta"><b>Llave primaria:</b> ID</p>
+<p class="meta"><b>Llaves foráneas:</b> user_ID → tb_users(ID)</p>
+<div class="scroll"><table><thead><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Default</th><th>Llave</th><th>Extra</th><th>Descripción</th></tr></thead>
+<tbody><tr><td class='mono'>ID</td><td class='mono'>int unsigned</td><td>No</td><td class='mono'></td><td><span class="k pk">PK</span></td><td class='mono small'>AUTO_INCREMENT</td><td>Identificador único (llave primaria)</td></tr><tr><td class='mono'>user_ID</td><td class='mono'>int</td><td>No</td><td class='mono'></td><td><span class="k fk">FK</span><span class="k uk">UK</span></td><td class='mono small'></td><td>Llave foránea a tb_users.ID</td></tr><tr><td class='mono'>status</td><td class='mono'>bit(1)</td><td>Sí</td><td class='mono'>b&#x27;1&#x27;</td><td></td><td class='mono small'></td><td>Estado del registro (1 activo, 0 inactivo)</td></tr><tr><td class='mono'>creation_date</td><td class='mono'>datetime</td><td>No</td><td class='mono'>CURRENT_TIMESTAMP</td><td></td><td class='mono small'></td><td>Fecha de creación del registro</td></tr><tr><td class='mono'>last_update</td><td class='mono'>datetime</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'>ON UPDATE CURRENT_TIMESTAMP</td><td>Fecha de la última modificación</td></tr></tbody></table></div></section><section class="tbl" id="tb_categories">
+<h3>tb_categories <span class="count">7 columnas</span></h3>
+<p>Catálogo jerárquico de categorías; sup_id_category apunta a la categoría padre.</p>
+<p class="meta"><b>Llave primaria:</b> category_id</p>
+<p class="meta"><b>Llaves foráneas:</b> sup_id_category → tb_categories(category_id)</p>
+<div class="scroll"><table><thead><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Default</th><th>Llave</th><th>Extra</th><th>Descripción</th></tr></thead>
+<tbody><tr><td class='mono'>category_id</td><td class='mono'>int unsigned</td><td>No</td><td class='mono'></td><td><span class="k pk">PK</span></td><td class='mono small'>AUTO_INCREMENT</td><td>Identificador único (llave primaria)</td></tr><tr><td class='mono'>name</td><td class='mono'>varchar(120)</td><td>No</td><td class='mono'></td><td><span class="k uk">UK</span></td><td class='mono small'></td><td>Nombre</td></tr><tr><td class='mono'>description</td><td class='mono'>text</td><td>Sí</td><td class='mono'></td><td></td><td class='mono small'></td><td>Descripción</td></tr><tr><td class='mono'>sup_id_category</td><td class='mono'>int unsigned</td><td>Sí</td><td class='mono'>NULL</td><td><span class="k fk">FK</span></td><td class='mono small'></td><td>Llave foránea a tb_categories.category_id</td></tr><tr><td class='mono'>status</td><td class='mono'>bit(1)</td><td>No</td><td class='mono'>b&#x27;1&#x27;</td><td></td><td class='mono small'></td><td>Estado del registro (1 activo, 0 inactivo)</td></tr><tr><td class='mono'>creation_date</td><td class='mono'>datetime</td><td>No</td><td class='mono'>CURRENT_TIMESTAMP</td><td></td><td class='mono small'></td><td>Fecha de creación del registro</td></tr><tr><td class='mono'>last_update</td><td class='mono'>datetime</td><td>No</td><td class='mono'>CURRENT_TIMESTAMP</td><td></td><td class='mono small'>ON UPDATE CURRENT_TIMESTAMP</td><td>Fecha de la última modificación</td></tr></tbody></table></div></section><section class="tbl" id="tb_logs">
+<h3>tb_logs <span class="count">7 columnas</span></h3>
+<p>Bitácora de auditoría: registra cada operación de los 72 triggers y de los eventos.</p>
+<p class="meta"><b>Llave primaria:</b> ID</p>
+
+<div class="scroll"><table><thead><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Default</th><th>Llave</th><th>Extra</th><th>Descripción</th></tr></thead>
+<tbody><tr><td class='mono'>ID</td><td class='mono'>int</td><td>No</td><td class='mono'></td><td><span class="k pk">PK</span></td><td class='mono small'>AUTO_INCREMENT</td><td>Identificador único (llave primaria)</td></tr><tr><td class='mono'>table_name</td><td class='mono'>varchar(80)</td><td>No</td><td class='mono'></td><td></td><td class='mono small'></td><td>Tabla afectada</td></tr><tr><td class='mono'>table_operation</td><td class='mono'>enum(&#x27;Create&#x27;,&#x27;Read&#x27;,&#x27;Update&#x27;,&#x27;Delete&#x27;,&#x27;Soft Delete&#x27;)</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Tipo de operación</td></tr><tr><td class='mono'>db_user</td><td class='mono'>varchar(80)</td><td>No</td><td class='mono'></td><td></td><td class='mono small'></td><td>Cuenta y equipo que realizó la operación</td></tr><tr><td class='mono'>operation_date</td><td class='mono'>datetime</td><td>No</td><td class='mono'>CURRENT_TIMESTAMP</td><td></td><td class='mono small'></td><td>Fecha de la operación</td></tr><tr><td class='mono'>operation_description</td><td class='mono'>text</td><td>No</td><td class='mono'></td><td></td><td class='mono small'></td><td>Detalle de los valores afectados</td></tr><tr><td class='mono'>operation_status</td><td class='mono'>bit(1)</td><td>Sí</td><td class='mono'>b&#x27;1&#x27;</td><td></td><td class='mono small'></td><td>Estado de la operación</td></tr></tbody></table></div></section><section class="tbl" id="tb_order_cancellations">
+<h3>tb_order_cancellations <span class="count">8 columnas</span></h3>
+<p>Solicitudes de cancelación de pedidos y su motivo.</p>
+<p class="meta"><b>Llave primaria:</b> ID</p>
+
+<div class="scroll"><table><thead><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Default</th><th>Llave</th><th>Extra</th><th>Descripción</th></tr></thead>
+<tbody><tr><td class='mono'>ID</td><td class='mono'>int unsigned</td><td>No</td><td class='mono'></td><td><span class="k pk">PK</span></td><td class='mono small'>AUTO_INCREMENT</td><td>Identificador único (llave primaria)</td></tr><tr><td class='mono'>order_ID</td><td class='mono'>int unsigned</td><td>No</td><td class='mono'></td><td></td><td class='mono small'></td><td>Referencia lógica a tb_buyer_orders</td></tr><tr><td class='mono'>reason</td><td class='mono'>text</td><td>Sí</td><td class='mono'></td><td></td><td class='mono small'></td><td>Motivo</td></tr><tr><td class='mono'>status</td><td class='mono'>bit(1)</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Estado del registro (1 activo, 0 inactivo)</td></tr><tr><td class='mono'>creation_date</td><td class='mono'>datetime</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Fecha de creación del registro</td></tr><tr><td class='mono'>created_at</td><td class='mono'>timestamp</td><td>Sí</td><td class='mono'>CURRENT_TIMESTAMP</td><td></td><td class='mono small'></td><td>Marca de tiempo de creación</td></tr><tr><td class='mono'>created_by</td><td class='mono'>varchar(100)</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Usuario que creó el registro</td></tr><tr><td class='mono'>last_update</td><td class='mono'>timestamp</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'>ON UPDATE CURRENT_TIMESTAMP</td><td>Fecha de la última modificación</td></tr></tbody></table></div></section><section class="tbl" id="tb_payment_methods">
+<h3>tb_payment_methods <span class="count">9 columnas</span></h3>
+<p>Métodos de pago registrados por los usuarios.</p>
+<p class="meta"><b>Llave primaria:</b> ID</p>
+
+<div class="scroll"><table><thead><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Default</th><th>Llave</th><th>Extra</th><th>Descripción</th></tr></thead>
+<tbody><tr><td class='mono'>ID</td><td class='mono'>int unsigned</td><td>No</td><td class='mono'></td><td><span class="k pk">PK</span></td><td class='mono small'>AUTO_INCREMENT</td><td>Identificador único (llave primaria)</td></tr><tr><td class='mono'>user_ID</td><td class='mono'>int</td><td>No</td><td class='mono'></td><td></td><td class='mono small'></td><td>Referencia lógica a tb_users</td></tr><tr><td class='mono'>name</td><td class='mono'>varchar(50)</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Nombre</td></tr><tr><td class='mono'>description</td><td class='mono'>varchar(255)</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Descripción</td></tr><tr><td class='mono'>status</td><td class='mono'>bit(1)</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Estado del registro (1 activo, 0 inactivo)</td></tr><tr><td class='mono'>creation_date</td><td class='mono'>datetime</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Fecha de creación del registro</td></tr><tr><td class='mono'>created_at</td><td class='mono'>timestamp</td><td>Sí</td><td class='mono'>CURRENT_TIMESTAMP</td><td></td><td class='mono small'></td><td>Marca de tiempo de creación</td></tr><tr><td class='mono'>created_by</td><td class='mono'>varchar(100)</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Usuario que creó el registro</td></tr><tr><td class='mono'>last_update</td><td class='mono'>timestamp</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'>ON UPDATE CURRENT_TIMESTAMP</td><td>Fecha de la última modificación</td></tr></tbody></table></div></section><section class="tbl" id="tb_payment_transaction">
+<h3>tb_payment_transaction <span class="count">9 columnas</span></h3>
+<p>Transacciones bancarias asociadas a cada pago.</p>
+<p class="meta"><b>Llave primaria:</b> ID</p>
+
+<div class="scroll"><table><thead><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Default</th><th>Llave</th><th>Extra</th><th>Descripción</th></tr></thead>
+<tbody><tr><td class='mono'>ID</td><td class='mono'>int unsigned</td><td>No</td><td class='mono'></td><td><span class="k pk">PK</span></td><td class='mono small'>AUTO_INCREMENT</td><td>Identificador único (llave primaria)</td></tr><tr><td class='mono'>payment_ID</td><td class='mono'>int unsigned</td><td>No</td><td class='mono'></td><td></td><td class='mono small'></td><td>Referencia lógica a tb_payments</td></tr><tr><td class='mono'>transaction_ref</td><td class='mono'>varchar(255)</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Referencia de la transacción</td></tr><tr><td class='mono'>amount</td><td class='mono'>decimal(12,2)</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Monto</td></tr><tr><td class='mono'>status</td><td class='mono'>bit(1)</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Estado del registro (1 activo, 0 inactivo)</td></tr><tr><td class='mono'>creation_date</td><td class='mono'>datetime</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Fecha de creación del registro</td></tr><tr><td class='mono'>created_at</td><td class='mono'>timestamp</td><td>Sí</td><td class='mono'>CURRENT_TIMESTAMP</td><td></td><td class='mono small'></td><td>Marca de tiempo de creación</td></tr><tr><td class='mono'>created_by</td><td class='mono'>varchar(100)</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Usuario que creó el registro</td></tr><tr><td class='mono'>last_update</td><td class='mono'>timestamp</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'>ON UPDATE CURRENT_TIMESTAMP</td><td>Fecha de la última modificación</td></tr></tbody></table></div></section><section class="tbl" id="tb_payments">
+<h3>tb_payments <span class="count">9 columnas</span></h3>
+<p>Pagos realizados sobre los pedidos.</p>
+<p class="meta"><b>Llave primaria:</b> ID</p>
+
+<div class="scroll"><table><thead><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Default</th><th>Llave</th><th>Extra</th><th>Descripción</th></tr></thead>
+<tbody><tr><td class='mono'>ID</td><td class='mono'>int unsigned</td><td>No</td><td class='mono'></td><td><span class="k pk">PK</span></td><td class='mono small'>AUTO_INCREMENT</td><td>Identificador único (llave primaria)</td></tr><tr><td class='mono'>order_ID</td><td class='mono'>int unsigned</td><td>No</td><td class='mono'></td><td></td><td class='mono small'></td><td>Referencia lógica a tb_buyer_orders</td></tr><tr><td class='mono'>user_payment_method_ID</td><td class='mono'>bigint unsigned</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Referencia lógica a tbd_user_payment_methods</td></tr><tr><td class='mono'>amount</td><td class='mono'>decimal(12,2)</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Monto</td></tr><tr><td class='mono'>status</td><td class='mono'>bit(1)</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Estado del registro (1 activo, 0 inactivo)</td></tr><tr><td class='mono'>creation_date</td><td class='mono'>datetime</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Fecha de creación del registro</td></tr><tr><td class='mono'>created_at</td><td class='mono'>timestamp</td><td>Sí</td><td class='mono'>CURRENT_TIMESTAMP</td><td></td><td class='mono small'></td><td>Marca de tiempo de creación</td></tr><tr><td class='mono'>created_by</td><td class='mono'>varchar(100)</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Usuario que creó el registro</td></tr><tr><td class='mono'>last_update</td><td class='mono'>timestamp</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'>ON UPDATE CURRENT_TIMESTAMP</td><td>Fecha de la última modificación</td></tr></tbody></table></div></section><section class="tbl" id="tb_people">
+<h3>tb_people <span class="count">12 columnas</span></h3>
+<p>Datos personales de cada usuario (relación 1 a 1 con tb_users).</p>
+<p class="meta"><b>Llave primaria:</b> id_people</p>
+<p class="meta"><b>Llaves foráneas:</b> id_user → tb_users(ID) ON DELETE SET NULL</p>
+<div class="scroll"><table><thead><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Default</th><th>Llave</th><th>Extra</th><th>Descripción</th></tr></thead>
+<tbody><tr><td class='mono'>id_people</td><td class='mono'>bigint unsigned</td><td>No</td><td class='mono'></td><td><span class="k pk">PK</span></td><td class='mono small'>AUTO_INCREMENT</td><td>Identificador único (llave primaria)</td></tr><tr><td class='mono'>id_user</td><td class='mono'>int</td><td>Sí</td><td class='mono'>NULL</td><td><span class="k fk">FK</span><span class="k uk">UK</span></td><td class='mono small'></td><td>Llave foránea a tb_users.ID</td></tr><tr><td class='mono'>courtesy_title</td><td class='mono'>varchar(20)</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Título de cortesía (Sr., Sra.)</td></tr><tr><td class='mono'>given_names</td><td class='mono'>varchar(150)</td><td>No</td><td class='mono'></td><td></td><td class='mono small'></td><td>Nombre(s)</td></tr><tr><td class='mono'>family_names</td><td class='mono'>varchar(150)</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Apellidos</td></tr><tr><td class='mono'>birth_date</td><td class='mono'>date</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Fecha de nacimiento</td></tr><tr><td class='mono'>gender</td><td class='mono'>enum(&#x27;Hombre&#x27;,&#x27;Mujer&#x27;,&#x27;Prefiero no decirlo&#x27;)</td><td>No</td><td class='mono'>&#x27;Prefiero no decirlo&#x27;</td><td></td><td class='mono small'></td><td>Género</td></tr><tr><td class='mono'>country_code</td><td class='mono'>char(2)</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>País (código ISO de 2 letras)</td></tr><tr><td class='mono'>phone</td><td class='mono'>varchar(25)</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Teléfono</td></tr><tr><td class='mono'>status</td><td class='mono'>bit(1)</td><td>Sí</td><td class='mono'>b&#x27;1&#x27;</td><td></td><td class='mono small'></td><td>Estado del registro (1 activo, 0 inactivo)</td></tr><tr><td class='mono'>creation_date</td><td class='mono'>datetime</td><td>Sí</td><td class='mono'>CURRENT_TIMESTAMP</td><td></td><td class='mono small'></td><td>Fecha de creación del registro</td></tr><tr><td class='mono'>last_update</td><td class='mono'>datetime</td><td>Sí</td><td class='mono'>CURRENT_TIMESTAMP</td><td></td><td class='mono small'>ON UPDATE CURRENT_TIMESTAMP</td><td>Fecha de la última modificación</td></tr></tbody></table></div></section><section class="tbl" id="tb_products">
+<h3>tb_products <span class="count">9 columnas</span></h3>
+<p>Productos del catálogo con precio, existencias y estado (1 disponible, 0 descontinuado).</p>
+<p class="meta"><b>Llave primaria:</b> product_id</p>
+
+<div class="scroll"><table><thead><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Default</th><th>Llave</th><th>Extra</th><th>Descripción</th></tr></thead>
+<tbody><tr><td class='mono'>product_id</td><td class='mono'>int unsigned</td><td>No</td><td class='mono'></td><td><span class="k pk">PK</span></td><td class='mono small'>AUTO_INCREMENT</td><td>Identificador único (llave primaria)</td></tr><tr><td class='mono'>SKU</td><td class='mono'>varchar(50)</td><td>No</td><td class='mono'></td><td><span class="k uk">UK</span></td><td class='mono small'></td><td>Código único del producto</td></tr><tr><td class='mono'>name</td><td class='mono'>varchar(250)</td><td>No</td><td class='mono'></td><td></td><td class='mono small'></td><td>Nombre</td></tr><tr><td class='mono'>description</td><td class='mono'>text</td><td>Sí</td><td class='mono'></td><td></td><td class='mono small'></td><td>Descripción</td></tr><tr><td class='mono'>current_price</td><td class='mono'>decimal(10,2)</td><td>No</td><td class='mono'>&#x27;0.00&#x27;</td><td></td><td class='mono small'></td><td>Precio actual</td></tr><tr><td class='mono'>current_stock</td><td class='mono'>int unsigned</td><td>No</td><td class='mono'>&#x27;0&#x27;</td><td></td><td class='mono small'></td><td>Existencias disponibles</td></tr><tr><td class='mono'>status</td><td class='mono'>tinyint(1)</td><td>No</td><td class='mono'>&#x27;1&#x27;</td><td></td><td class='mono small'></td><td>Estado del registro (1 activo, 0 inactivo)</td></tr><tr><td class='mono'>creation_date</td><td class='mono'>datetime</td><td>No</td><td class='mono'>CURRENT_TIMESTAMP</td><td></td><td class='mono small'></td><td>Fecha de creación del registro</td></tr><tr><td class='mono'>last_update</td><td class='mono'>datetime</td><td>No</td><td class='mono'>CURRENT_TIMESTAMP</td><td></td><td class='mono small'>ON UPDATE CURRENT_TIMESTAMP</td><td>Fecha de la última modificación</td></tr></tbody></table></div></section><section class="tbl" id="tb_refunds">
+<h3>tb_refunds <span class="count">9 columnas</span></h3>
+<p>Reembolsos generados a partir de partidas canceladas.</p>
+<p class="meta"><b>Llave primaria:</b> id_refund</p>
+<p class="meta"><b>Llaves foráneas:</b> id_refund → tbd_cancellation_items(cancellation_ID)</p>
+<div class="scroll"><table><thead><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Default</th><th>Llave</th><th>Extra</th><th>Descripción</th></tr></thead>
+<tbody><tr><td class='mono'>id_refund</td><td class='mono'>int unsigned</td><td>No</td><td class='mono'></td><td><span class="k pk">PK</span><span class="k fk">FK</span></td><td class='mono small'>AUTO_INCREMENT</td><td>Llave foránea a tbd_cancellation_items.cancellation_ID</td></tr><tr><td class='mono'>order_ID</td><td class='mono'>int unsigned</td><td>No</td><td class='mono'></td><td></td><td class='mono small'></td><td>Order id</td></tr><tr><td class='mono'>reason</td><td class='mono'>text</td><td>Sí</td><td class='mono'></td><td></td><td class='mono small'></td><td>Motivo</td></tr><tr><td class='mono'>amount</td><td class='mono'>decimal(12,2)</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Monto</td></tr><tr><td class='mono'>status</td><td class='mono'>bit(1)</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Estado del registro (1 activo, 0 inactivo)</td></tr><tr><td class='mono'>creation_date</td><td class='mono'>datetime</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Fecha de creación del registro</td></tr><tr><td class='mono'>created_at</td><td class='mono'>timestamp</td><td>Sí</td><td class='mono'>CURRENT_TIMESTAMP</td><td></td><td class='mono small'></td><td>Marca de tiempo de creación</td></tr><tr><td class='mono'>created_by</td><td class='mono'>varchar(100)</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Usuario que creó el registro</td></tr><tr><td class='mono'>last_update</td><td class='mono'>timestamp</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'>ON UPDATE CURRENT_TIMESTAMP</td><td>Fecha de la última modificación</td></tr></tbody></table></div></section><section class="tbl" id="tb_returns">
+<h3>tb_returns <span class="count">8 columnas</span></h3>
+<p>Devoluciones de pedidos y su motivo.</p>
+<p class="meta"><b>Llave primaria:</b> ID</p>
+
+<div class="scroll"><table><thead><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Default</th><th>Llave</th><th>Extra</th><th>Descripción</th></tr></thead>
+<tbody><tr><td class='mono'>ID</td><td class='mono'>int unsigned</td><td>No</td><td class='mono'></td><td><span class="k pk">PK</span></td><td class='mono small'>AUTO_INCREMENT</td><td>Identificador único (llave primaria)</td></tr><tr><td class='mono'>order_ID</td><td class='mono'>int unsigned</td><td>No</td><td class='mono'></td><td></td><td class='mono small'></td><td>Referencia lógica a tb_buyer_orders</td></tr><tr><td class='mono'>reason</td><td class='mono'>text</td><td>Sí</td><td class='mono'></td><td></td><td class='mono small'></td><td>Motivo</td></tr><tr><td class='mono'>status</td><td class='mono'>bit(1)</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Estado del registro (1 activo, 0 inactivo)</td></tr><tr><td class='mono'>creation_date</td><td class='mono'>datetime</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Fecha de creación del registro</td></tr><tr><td class='mono'>created_at</td><td class='mono'>timestamp</td><td>Sí</td><td class='mono'>CURRENT_TIMESTAMP</td><td></td><td class='mono small'></td><td>Marca de tiempo de creación</td></tr><tr><td class='mono'>created_by</td><td class='mono'>varchar(100)</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Usuario que creó el registro</td></tr><tr><td class='mono'>last_update</td><td class='mono'>timestamp</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'>ON UPDATE CURRENT_TIMESTAMP</td><td>Fecha de la última modificación</td></tr></tbody></table></div></section><section class="tbl" id="tb_shipments">
+<h3>tb_shipments <span class="count">10 columnas</span></h3>
+<p>Envíos de los pedidos: paquetería, guía y dirección de entrega.</p>
+<p class="meta"><b>Llave primaria:</b> ID</p>
+
+<div class="scroll"><table><thead><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Default</th><th>Llave</th><th>Extra</th><th>Descripción</th></tr></thead>
+<tbody><tr><td class='mono'>ID</td><td class='mono'>int unsigned</td><td>No</td><td class='mono'></td><td><span class="k pk">PK</span></td><td class='mono small'>AUTO_INCREMENT</td><td>Identificador único (llave primaria)</td></tr><tr><td class='mono'>order_ID</td><td class='mono'>int unsigned</td><td>No</td><td class='mono'></td><td></td><td class='mono small'></td><td>Referencia lógica a tb_buyer_orders</td></tr><tr><td class='mono'>address_ID</td><td class='mono'>bigint unsigned</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Referencia lógica a tb_user_addresses</td></tr><tr><td class='mono'>carrier</td><td class='mono'>varchar(50)</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Paquetería</td></tr><tr><td class='mono'>tracking_number</td><td class='mono'>varchar(100)</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Número de guía</td></tr><tr><td class='mono'>status</td><td class='mono'>bit(1)</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Estado del registro (1 activo, 0 inactivo)</td></tr><tr><td class='mono'>creation_date</td><td class='mono'>datetime</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Fecha de creación del registro</td></tr><tr><td class='mono'>created_at</td><td class='mono'>timestamp</td><td>Sí</td><td class='mono'>CURRENT_TIMESTAMP</td><td></td><td class='mono small'></td><td>Marca de tiempo de creación</td></tr><tr><td class='mono'>created_by</td><td class='mono'>varchar(100)</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Usuario que creó el registro</td></tr><tr><td class='mono'>last_update</td><td class='mono'>timestamp</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'>ON UPDATE CURRENT_TIMESTAMP</td><td>Fecha de la última modificación</td></tr></tbody></table></div></section><section class="tbl" id="tb_user_addresses">
+<h3>tb_user_addresses <span class="count">12 columnas</span></h3>
+<p>Direcciones registradas por los usuarios.</p>
+<p class="meta"><b>Llave primaria:</b> ID</p>
+<p class="meta"><b>Llaves foráneas:</b> user_ID → tb_users(ID) ON DELETE CASCADE</p>
+<div class="scroll"><table><thead><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Default</th><th>Llave</th><th>Extra</th><th>Descripción</th></tr></thead>
+<tbody><tr><td class='mono'>ID</td><td class='mono'>bigint unsigned</td><td>No</td><td class='mono'></td><td><span class="k pk">PK</span></td><td class='mono small'>AUTO_INCREMENT</td><td>Identificador único (llave primaria)</td></tr><tr><td class='mono'>user_ID</td><td class='mono'>int</td><td>No</td><td class='mono'></td><td><span class="k fk">FK</span></td><td class='mono small'></td><td>Llave foránea a tb_users.ID</td></tr><tr><td class='mono'>address_label</td><td class='mono'>varchar(100)</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Address label</td></tr><tr><td class='mono'>recipient_name</td><td class='mono'>varchar(150)</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Recipient name</td></tr><tr><td class='mono'>recipient_phone</td><td class='mono'>varchar(25)</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Recipient phone</td></tr><tr><td class='mono'>delivery_instructions</td><td class='mono'>varchar(500)</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Delivery instructions</td></tr><tr><td class='mono'>latitude</td><td class='mono'>decimal(10,7)</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Latitude</td></tr><tr><td class='mono'>longitude</td><td class='mono'>decimal(10,7)</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Longitude</td></tr><tr><td class='mono'>is_default</td><td class='mono'>tinyint(1)</td><td>No</td><td class='mono'>&#x27;0&#x27;</td><td></td><td class='mono small'></td><td>Is default</td></tr><tr><td class='mono'>status</td><td class='mono'>bit(1)</td><td>Sí</td><td class='mono'>b&#x27;1&#x27;</td><td></td><td class='mono small'></td><td>Estado del registro (1 activo, 0 inactivo)</td></tr><tr><td class='mono'>creation_date</td><td class='mono'>datetime</td><td>No</td><td class='mono'>CURRENT_TIMESTAMP</td><td></td><td class='mono small'></td><td>Fecha de creación del registro</td></tr><tr><td class='mono'>last_update</td><td class='mono'>datetime</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'>ON UPDATE CURRENT_TIMESTAMP</td><td>Fecha de la última modificación</td></tr></tbody></table></div></section><section class="tbl" id="tb_users">
+<h3>tb_users <span class="count">8 columnas</span></h3>
+<p>Cuentas de usuario del e-commerce (compradores, vendedores y simulados).</p>
+<p class="meta"><b>Llave primaria:</b> ID</p>
+
+<div class="scroll"><table><thead><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Default</th><th>Llave</th><th>Extra</th><th>Descripción</th></tr></thead>
+<tbody><tr><td class='mono'>ID</td><td class='mono'>int</td><td>No</td><td class='mono'></td><td><span class="k pk">PK</span></td><td class='mono small'>AUTO_INCREMENT</td><td>Identificador único (llave primaria)</td></tr><tr><td class='mono'>email</td><td class='mono'>varchar(100)</td><td>No</td><td class='mono'></td><td><span class="k uk">UK</span></td><td class='mono small'></td><td>Correo electrónico (único)</td></tr><tr><td class='mono'>nick</td><td class='mono'>varchar(50)</td><td>No</td><td class='mono'></td><td><span class="k uk">UK</span></td><td class='mono small'></td><td>Nombre de usuario (único)</td></tr><tr><td class='mono'>password</td><td class='mono'>varchar(255)</td><td>No</td><td class='mono'></td><td></td><td class='mono small'></td><td>Contraseña cifrada (SHA-256)</td></tr><tr><td class='mono'>creation_date</td><td class='mono'>datetime</td><td>No</td><td class='mono'>CURRENT_TIMESTAMP</td><td></td><td class='mono small'></td><td>Fecha de creación del registro</td></tr><tr><td class='mono'>last_update</td><td class='mono'>datetime</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'>ON UPDATE CURRENT_TIMESTAMP</td><td>Fecha de la última modificación</td></tr><tr><td class='mono'>last_login</td><td class='mono'>datetime</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Último inicio de sesión</td></tr><tr><td class='mono'>status</td><td class='mono'>bit(1)</td><td>Sí</td><td class='mono'>b&#x27;1&#x27;</td><td></td><td class='mono small'></td><td>Estado del registro (1 activo, 0 inactivo)</td></tr></tbody></table></div></section><section class="tbl" id="tbc_payment_methods_types">
+<h3>tbc_payment_methods_types <span class="count">6 columnas</span></h3>
+<p>Catálogo de tipos de método de pago (tarjeta, transferencia, etc.).</p>
+<p class="meta"><b>Llave primaria:</b> ID</p>
+
+<div class="scroll"><table><thead><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Default</th><th>Llave</th><th>Extra</th><th>Descripción</th></tr></thead>
+<tbody><tr><td class='mono'>ID</td><td class='mono'>int unsigned</td><td>No</td><td class='mono'></td><td><span class="k pk">PK</span></td><td class='mono small'>AUTO_INCREMENT</td><td>Identificador único (llave primaria)</td></tr><tr><td class='mono'>name</td><td class='mono'>varchar(50)</td><td>No</td><td class='mono'></td><td></td><td class='mono small'></td><td>Nombre</td></tr><tr><td class='mono'>description</td><td class='mono'>varchar(255)</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Descripción</td></tr><tr><td class='mono'>status</td><td class='mono'>bit(1)</td><td>No</td><td class='mono'>b&#x27;1&#x27;</td><td></td><td class='mono small'></td><td>Estado del registro (1 activo, 0 inactivo)</td></tr><tr><td class='mono'>creation_date</td><td class='mono'>datetime</td><td>No</td><td class='mono'>CURRENT_TIMESTAMP</td><td></td><td class='mono small'></td><td>Fecha de creación del registro</td></tr><tr><td class='mono'>last_update</td><td class='mono'>datetime</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'>ON UPDATE CURRENT_TIMESTAMP</td><td>Fecha de la última modificación</td></tr></tbody></table></div></section><section class="tbl" id="tbd_address_components">
+<h3>tbd_address_components <span class="count">8 columnas</span></h3>
+<p>Componentes jerárquicos de una dirección (calle, colonia, ciudad...).</p>
+<p class="meta"><b>Llave primaria:</b> ID</p>
+<p class="meta"><b>Llaves foráneas:</b> address_ID → tb_user_addresses(ID) ON DELETE CASCADE; address_sup_ID → tbd_address_components(ID) ON DELETE SET NULL</p>
+<div class="scroll"><table><thead><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Default</th><th>Llave</th><th>Extra</th><th>Descripción</th></tr></thead>
+<tbody><tr><td class='mono'>ID</td><td class='mono'>bigint unsigned</td><td>No</td><td class='mono'></td><td><span class="k pk">PK</span></td><td class='mono small'>AUTO_INCREMENT</td><td>Identificador único (llave primaria)</td></tr><tr><td class='mono'>address_ID</td><td class='mono'>bigint unsigned</td><td>No</td><td class='mono'></td><td><span class="k fk">FK</span></td><td class='mono small'></td><td>Llave foránea a tb_user_addresses.ID</td></tr><tr><td class='mono'>value</td><td class='mono'>varchar(255)</td><td>No</td><td class='mono'></td><td></td><td class='mono small'></td><td>Value</td></tr><tr><td class='mono'>component_type</td><td class='mono'>varchar(50)</td><td>No</td><td class='mono'></td><td></td><td class='mono small'></td><td>Component type</td></tr><tr><td class='mono'>status</td><td class='mono'>bit(1)</td><td>No</td><td class='mono'>b&#x27;1&#x27;</td><td></td><td class='mono small'></td><td>Estado del registro (1 activo, 0 inactivo)</td></tr><tr><td class='mono'>address_sup_ID</td><td class='mono'>bigint unsigned</td><td>Sí</td><td class='mono'>NULL</td><td><span class="k fk">FK</span></td><td class='mono small'></td><td>Llave foránea a tbd_address_components.ID</td></tr><tr><td class='mono'>creation_date</td><td class='mono'>datetime</td><td>No</td><td class='mono'>CURRENT_TIMESTAMP</td><td></td><td class='mono small'></td><td>Fecha de creación del registro</td></tr><tr><td class='mono'>last_update</td><td class='mono'>datetime</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'>ON UPDATE CURRENT_TIMESTAMP</td><td>Fecha de la última modificación</td></tr></tbody></table></div></section><section class="tbl" id="tbd_cancellation_items">
+<h3>tbd_cancellation_items <span class="count">7 columnas</span></h3>
+<p>Partidas (productos y cantidades) incluidas en una cancelación.</p>
+<p class="meta"><b>Llave primaria:</b> cancellation_ID, product_ID</p>
+
+<div class="scroll"><table><thead><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Default</th><th>Llave</th><th>Extra</th><th>Descripción</th></tr></thead>
+<tbody><tr><td class='mono'>cancellation_ID</td><td class='mono'>int unsigned</td><td>No</td><td class='mono'></td><td><span class="k pk">PK</span></td><td class='mono small'></td><td>Referencia lógica a tb_order_cancellations</td></tr><tr><td class='mono'>product_ID</td><td class='mono'>int unsigned</td><td>No</td><td class='mono'></td><td><span class="k pk">PK</span></td><td class='mono small'></td><td>Referencia lógica a tb_products</td></tr><tr><td class='mono'>quantity</td><td class='mono'>int unsigned</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Cantidad</td></tr><tr><td class='mono'>creation_date</td><td class='mono'>datetime</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Fecha de creación del registro</td></tr><tr><td class='mono'>created_at</td><td class='mono'>timestamp</td><td>Sí</td><td class='mono'>CURRENT_TIMESTAMP</td><td></td><td class='mono small'></td><td>Marca de tiempo de creación</td></tr><tr><td class='mono'>created_by</td><td class='mono'>varchar(100)</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Usuario que creó el registro</td></tr><tr><td class='mono'>last_update</td><td class='mono'>timestamp</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'>ON UPDATE CURRENT_TIMESTAMP</td><td>Fecha de la última modificación</td></tr></tbody></table></div></section><section class="tbl" id="tbd_carts_items">
+<h3>tbd_carts_items <span class="count">5 columnas</span></h3>
+<p>Productos agregados a cada carrito, por vendedor.</p>
+<p class="meta"><b>Llave primaria:</b> cart_ID, provider_ID, product_ID</p>
+<p class="meta"><b>Llaves foráneas:</b> cart_ID → tb_carts(ID) ON DELETE CASCADE; provider_ID → tbd_products_users_providers(user_id); product_ID → tbd_products_users_providers(product_id)</p><p class="meta"><b>Restricciones CHECK:</b> (`quantity` &gt; 0)</p>
+<div class="scroll"><table><thead><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Default</th><th>Llave</th><th>Extra</th><th>Descripción</th></tr></thead>
+<tbody><tr><td class='mono'>cart_ID</td><td class='mono'>int unsigned</td><td>No</td><td class='mono'></td><td><span class="k pk">PK</span><span class="k fk">FK</span></td><td class='mono small'></td><td>Llave foránea a tb_carts.ID</td></tr><tr><td class='mono'>provider_ID</td><td class='mono'>int</td><td>No</td><td class='mono'></td><td><span class="k pk">PK</span><span class="k fk">FK</span></td><td class='mono small'></td><td>Llave foránea a tbd_products_users_providers.user_id</td></tr><tr><td class='mono'>product_ID</td><td class='mono'>int unsigned</td><td>No</td><td class='mono'></td><td><span class="k pk">PK</span><span class="k fk">FK</span></td><td class='mono small'></td><td>Llave foránea a tbd_products_users_providers.product_id</td></tr><tr><td class='mono'>quantity</td><td class='mono'>int unsigned</td><td>No</td><td class='mono'>&#x27;1&#x27;</td><td></td><td class='mono small'></td><td>Cantidad</td></tr><tr><td class='mono'>creation_date</td><td class='mono'>datetime</td><td>No</td><td class='mono'>CURRENT_TIMESTAMP</td><td></td><td class='mono small'></td><td>Fecha de creación del registro</td></tr></tbody></table></div></section><section class="tbl" id="tbd_order_items">
+<h3>tbd_order_items <span class="count">9 columnas</span></h3>
+<p>Partidas de cada pedido: producto, vendedor, cantidad y precio.</p>
+<p class="meta"><b>Llave primaria:</b> ID</p>
+<p class="meta"><b>Llaves foráneas:</b> seller_order_ID → tb_buyer_orders(ID); product_ID → tbd_products_users_providers(product_id); provider_ID → tbd_products_users_providers(user_id)</p><p class="meta"><b>Restricciones CHECK:</b> (`quantity` &gt; 0); (`unit_price` &gt;= 0)</p>
+<div class="scroll"><table><thead><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Default</th><th>Llave</th><th>Extra</th><th>Descripción</th></tr></thead>
+<tbody><tr><td class='mono'>ID</td><td class='mono'>int unsigned</td><td>No</td><td class='mono'></td><td><span class="k pk">PK</span></td><td class='mono small'>AUTO_INCREMENT</td><td>Identificador único (llave primaria)</td></tr><tr><td class='mono'>seller_order_ID</td><td class='mono'>int unsigned</td><td>No</td><td class='mono'></td><td><span class="k fk">FK</span></td><td class='mono small'></td><td>Llave foránea a tb_buyer_orders.ID</td></tr><tr><td class='mono'>product_ID</td><td class='mono'>int unsigned</td><td>No</td><td class='mono'></td><td><span class="k fk">FK</span></td><td class='mono small'></td><td>Llave foránea a tbd_products_users_providers.product_id</td></tr><tr><td class='mono'>provider_ID</td><td class='mono'>int</td><td>No</td><td class='mono'></td><td><span class="k fk">FK</span></td><td class='mono small'></td><td>Llave foránea a tbd_products_users_providers.user_id</td></tr><tr><td class='mono'>product_name</td><td class='mono'>varchar(255)</td><td>No</td><td class='mono'></td><td></td><td class='mono small'></td><td>Product name</td></tr><tr><td class='mono'>quantity</td><td class='mono'>int unsigned</td><td>No</td><td class='mono'></td><td></td><td class='mono small'></td><td>Cantidad</td></tr><tr><td class='mono'>unit_price</td><td class='mono'>decimal(12,2)</td><td>No</td><td class='mono'></td><td></td><td class='mono small'></td><td>Unit price</td></tr><tr><td class='mono'>subtotal</td><td class='mono'>decimal(12,2)</td><td>Sí</td><td class='mono'></td><td></td><td class='mono small'></td><td>Subtotal del pedido</td></tr><tr><td class='mono'>creation_date</td><td class='mono'>datetime</td><td>No</td><td class='mono'>CURRENT_TIMESTAMP</td><td></td><td class='mono small'></td><td>Fecha de creación del registro</td></tr></tbody></table></div></section><section class="tbl" id="tbd_products_categories">
+<h3>tbd_products_categories <span class="count">5 columnas</span></h3>
+<p>Relación N a M entre productos y categorías (subcategoría y principal).</p>
+<p class="meta"><b>Llave primaria:</b> product_id, category_id</p>
+<p class="meta"><b>Llaves foráneas:</b> category_id → tb_categories(category_id); product_id → tb_products(product_id)</p>
+<div class="scroll"><table><thead><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Default</th><th>Llave</th><th>Extra</th><th>Descripción</th></tr></thead>
+<tbody><tr><td class='mono'>product_id</td><td class='mono'>int unsigned</td><td>No</td><td class='mono'></td><td><span class="k pk">PK</span><span class="k fk">FK</span></td><td class='mono small'></td><td>Llave foránea a tb_products.product_id</td></tr><tr><td class='mono'>category_id</td><td class='mono'>int unsigned</td><td>No</td><td class='mono'></td><td><span class="k pk">PK</span><span class="k fk">FK</span></td><td class='mono small'></td><td>Llave foránea a tb_categories.category_id</td></tr><tr><td class='mono'>status</td><td class='mono'>bit(1)</td><td>No</td><td class='mono'>b&#x27;1&#x27;</td><td></td><td class='mono small'></td><td>Estado del registro (1 activo, 0 inactivo)</td></tr><tr><td class='mono'>creation_date</td><td class='mono'>datetime</td><td>No</td><td class='mono'>CURRENT_TIMESTAMP</td><td></td><td class='mono small'></td><td>Fecha de creación del registro</td></tr><tr><td class='mono'>last_update</td><td class='mono'>datetime</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'>ON UPDATE CURRENT_TIMESTAMP</td><td>Fecha de la última modificación</td></tr></tbody></table></div></section><section class="tbl" id="tbd_products_users_providers">
+<h3>tbd_products_users_providers <span class="count">7 columnas</span></h3>
+<p>Relación entre productos y el vendedor que los ofrece.</p>
+<p class="meta"><b>Llave primaria:</b> user_id, product_id</p>
+<p class="meta"><b>Llaves foráneas:</b> product_id → tb_products(product_id); user_id → tb_users(ID)</p>
+<div class="scroll"><table><thead><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Default</th><th>Llave</th><th>Extra</th><th>Descripción</th></tr></thead>
+<tbody><tr><td class='mono'>user_id</td><td class='mono'>int</td><td>No</td><td class='mono'></td><td><span class="k pk">PK</span><span class="k fk">FK</span></td><td class='mono small'></td><td>Llave foránea a tb_users.ID</td></tr><tr><td class='mono'>product_id</td><td class='mono'>int unsigned</td><td>No</td><td class='mono'></td><td><span class="k pk">PK</span><span class="k fk">FK</span></td><td class='mono small'></td><td>Llave foránea a tb_products.product_id</td></tr><tr><td class='mono'>type_ownership</td><td class='mono'>enum(&#x27;Owner&#x27;,&#x27;Reseller&#x27;,&#x27;Distributor&#x27;)</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Tipo de relación con el producto</td></tr><tr><td class='mono'>status</td><td class='mono'>bit(1)</td><td>Sí</td><td class='mono'>b&#x27;1&#x27;</td><td></td><td class='mono small'></td><td>Estado del registro (1 activo, 0 inactivo)</td></tr><tr><td class='mono'>available_date</td><td class='mono'>datetime</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Fecha desde la que está disponible</td></tr><tr><td class='mono'>creation_date</td><td class='mono'>datetime</td><td>Sí</td><td class='mono'>CURRENT_TIMESTAMP</td><td></td><td class='mono small'></td><td>Fecha de creación del registro</td></tr><tr><td class='mono'>last_update</td><td class='mono'>datetime</td><td>Sí</td><td class='mono'>CURRENT_TIMESTAMP</td><td></td><td class='mono small'>ON UPDATE CURRENT_TIMESTAMP</td><td>Fecha de la última modificación</td></tr></tbody></table></div></section><section class="tbl" id="tbd_return_items">
+<h3>tbd_return_items <span class="count">7 columnas</span></h3>
+<p>Partidas (productos y cantidades) incluidas en una devolución.</p>
+<p class="meta"><b>Llave primaria:</b> return_ID, product_ID</p>
+
+<div class="scroll"><table><thead><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Default</th><th>Llave</th><th>Extra</th><th>Descripción</th></tr></thead>
+<tbody><tr><td class='mono'>return_ID</td><td class='mono'>int unsigned</td><td>No</td><td class='mono'></td><td><span class="k pk">PK</span></td><td class='mono small'></td><td>Referencia lógica a tb_returns</td></tr><tr><td class='mono'>product_ID</td><td class='mono'>int unsigned</td><td>No</td><td class='mono'></td><td><span class="k pk">PK</span></td><td class='mono small'></td><td>Referencia lógica a tb_products</td></tr><tr><td class='mono'>quantity</td><td class='mono'>int unsigned</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Cantidad</td></tr><tr><td class='mono'>creation_date</td><td class='mono'>datetime</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Fecha de creación del registro</td></tr><tr><td class='mono'>created_at</td><td class='mono'>timestamp</td><td>Sí</td><td class='mono'>CURRENT_TIMESTAMP</td><td></td><td class='mono small'></td><td>Marca de tiempo de creación</td></tr><tr><td class='mono'>created_by</td><td class='mono'>varchar(100)</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Usuario que creó el registro</td></tr><tr><td class='mono'>last_update</td><td class='mono'>timestamp</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'>ON UPDATE CURRENT_TIMESTAMP</td><td>Fecha de la última modificación</td></tr></tbody></table></div></section><section class="tbl" id="tbd_user_payment_methods">
+<h3>tbd_user_payment_methods <span class="count">11 columnas</span></h3>
+<p>Métodos de pago guardados por cada usuario, con su tipo.</p>
+<p class="meta"><b>Llave primaria:</b> ID</p>
+<p class="meta"><b>Llaves foráneas:</b> user_ID → tb_users(ID) ON DELETE CASCADE ON UPDATE CASCADE; payment_method_type_ID → tbc_payment_methods_types(ID) ON DELETE CASCADE ON UPDATE CASCADE</p>
+<div class="scroll"><table><thead><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Default</th><th>Llave</th><th>Extra</th><th>Descripción</th></tr></thead>
+<tbody><tr><td class='mono'>ID</td><td class='mono'>bigint unsigned</td><td>No</td><td class='mono'></td><td><span class="k pk">PK</span></td><td class='mono small'>AUTO_INCREMENT</td><td>Identificador único (llave primaria)</td></tr><tr><td class='mono'>user_ID</td><td class='mono'>int</td><td>No</td><td class='mono'></td><td><span class="k fk">FK</span></td><td class='mono small'></td><td>Llave foránea a tb_users.ID</td></tr><tr><td class='mono'>payment_method_type_ID</td><td class='mono'>int unsigned</td><td>No</td><td class='mono'></td><td><span class="k fk">FK</span></td><td class='mono small'></td><td>Llave foránea a tbc_payment_methods_types.ID</td></tr><tr><td class='mono'>provider</td><td class='mono'>varchar(50)</td><td>No</td><td class='mono'></td><td></td><td class='mono small'></td><td>Provider</td></tr><tr><td class='mono'>provider_method_ref</td><td class='mono'>varchar(255)</td><td>No</td><td class='mono'></td><td></td><td class='mono small'></td><td>Provider method ref</td></tr><tr><td class='mono'>label</td><td class='mono'>varchar(100)</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Label</td></tr><tr><td class='mono'>last_four</td><td class='mono'>char(4)</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'></td><td>Last four</td></tr><tr><td class='mono'>is_default</td><td class='mono'>tinyint(1)</td><td>No</td><td class='mono'>&#x27;0&#x27;</td><td></td><td class='mono small'></td><td>Is default</td></tr><tr><td class='mono'>status</td><td class='mono'>bit(1)</td><td>No</td><td class='mono'>b&#x27;1&#x27;</td><td></td><td class='mono small'></td><td>Estado del registro (1 activo, 0 inactivo)</td></tr><tr><td class='mono'>creation_date</td><td class='mono'>datetime</td><td>No</td><td class='mono'>CURRENT_TIMESTAMP</td><td></td><td class='mono small'></td><td>Fecha de creación del registro</td></tr><tr><td class='mono'>last_update</td><td class='mono'>datetime</td><td>Sí</td><td class='mono'>NULL</td><td></td><td class='mono small'>ON UPDATE CURRENT_TIMESTAMP</td><td>Fecha de la última modificación</td></tr></tbody></table></div></section><section class="tbl" id="tbd_users_wishlist_products">
+<h3>tbd_users_wishlist_products <span class="count">5 columnas</span></h3>
+<p>Lista de deseos: productos guardados por cada usuario.</p>
+<p class="meta"><b>Llave primaria:</b> user_ID, product_ID</p>
+<p class="meta"><b>Llaves foráneas:</b> product_ID → tb_products(product_id); user_ID → tb_users(ID)</p>
+<div class="scroll"><table><thead><tr><th>Columna</th><th>Tipo</th><th>Nulo</th><th>Default</th><th>Llave</th><th>Extra</th><th>Descripción</th></tr></thead>
+<tbody><tr><td class='mono'>user_ID</td><td class='mono'>int</td><td>No</td><td class='mono'></td><td><span class="k pk">PK</span><span class="k fk">FK</span></td><td class='mono small'></td><td>Llave foránea a tb_users.ID</td></tr><tr><td class='mono'>product_ID</td><td class='mono'>int unsigned</td><td>No</td><td class='mono'></td><td><span class="k pk">PK</span><span class="k fk">FK</span></td><td class='mono small'></td><td>Llave foránea a tb_products.product_id</td></tr><tr><td class='mono'>status</td><td class='mono'>bit(1)</td><td>No</td><td class='mono'>b&#x27;1&#x27;</td><td></td><td class='mono small'></td><td>Estado del registro (1 activo, 0 inactivo)</td></tr><tr><td class='mono'>creation_date</td><td class='mono'>datetime</td><td>No</td><td class='mono'>CURRENT_TIMESTAMP</td><td></td><td class='mono small'></td><td>Fecha de creación del registro</td></tr><tr><td class='mono'>last_update</td><td class='mono'>datetime</td><td>No</td><td class='mono'>CURRENT_TIMESTAMP</td><td></td><td class='mono small'>ON UPDATE CURRENT_TIMESTAMP</td><td>Fecha de la última modificación</td></tr></tbody></table></div></section>
+</main>
+<footer>Generado a partir de la estructura implementada en MySQL (01_estructura_25_tablas.sql).</footer>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+mermaid.initialize({ startOnLoad: true, theme: 'default', er: { useMaxWidth: false }, maxTextSize: 200000 });
+</script>
+<script>
+let z = 1;
+function setZoom(v) { z = Math.max(0.2, Math.min(3, v)); document.getElementById('er').style.transform = 'scale(' + z + ')'; }
+function zoom(d) { setZoom(z + d); }
+</script>
+</body>
+</html>
